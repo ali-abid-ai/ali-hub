@@ -102,6 +102,10 @@ export default function Repositories({ user }) {
   }
 
   async function importFromGitHub() {
+    if (!supabase || !navigator.onLine || localStorage.getItem('ali-hub-offline-session') === 'true') {
+      setError('GitHub import needs an online, signed-in cloud session. You can still add repository links manually while offline.');
+      return;
+    }
     setImporting(true);
     setError('');
     setNotice('');
