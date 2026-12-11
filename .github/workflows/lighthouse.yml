@@ -22,6 +22,8 @@ jobs:
     steps:
       - name: Run Lighthouse against the live website
         uses: treosh/lighthouse-ci-action@v12
+        env:
+          LHCI_BUILD_CONTEXT__CURRENT_HASH: ${{ github.sha }}
         with:
           urls: |
             https://ali-abid-ai.github.io/ali-hub/
