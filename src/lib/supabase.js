@@ -45,3 +45,31 @@ export const supabase = isSupabaseConfigured
       },
     })
   : null;
+
+export async function diagnoseSupabaseConnection() {
+  if (!isSupabaseConfigured || !supabase) {
+    return { ok: false, message: 'Supabase URL or anon key is missing from this production build.' };
+  }
+  let parsed;
+  try { parsed = new URL(url); }
+  catch { return { ok: false, message: 'VITE_SUPABASE_URL is not a valid URL. Copy the Project URL exactly from Supabase project settings.' }; }
+  if (parsed.protocol !== 'https:') {
+    return { ok: false, message: `The configured Supabase URL must use HTTPS (current host: ${parsed.host}).` };
+  }
+  const endpoint = `${url.replace(/\\/+$/, '')}/auth/v1/health`;
+  try {
+    const response = await timedFetch(endpoint, {
+      method: 'GET',
+      headers: { apikey: key },
+      cache: 'no-store'
+    });
+    const detail = (await response.text()).slice(0, 300);
+    if (!response.ok) {
+      return { ok: false, message: `Supabase host ${parsed.host} responded with HTTP ${response.status}${detail ? `: ${detail}` : ''}. Check that this is the correct active project URL and that the anon key belongs to it.` };
+    }
+    return { ok: true, host: parsed.host, status: response.status };
+  } catch (error) {
+    const detail = error?.message || String(error);
+    return { ok: false, message: `The browser could not reach ${parsed.host} (${detail}). Check the exact Project URL, project availability, DNS/network access and browser request blocking. The anon key is not displayed.` };
+  }
+}
