@@ -4,6 +4,7 @@ import { storeGetAll, storeGet, storePut, storePutAndQueue, storeDelete, clearOp
 const now = () => new Date().toISOString();
 const makeId = () => globalThis.crypto?.randomUUID?.() || `local-${Date.now()}-${Math.random().toString(16).slice(2)}`;
 const isOnline = () => typeof navigator === 'undefined' || navigator.onLine;
+const isOfflineSession = () => { try { return localStorage.getItem('ali-hub-offline-session') === 'true'; } catch { return false; } };
 const notifyChange = () => { if (typeof window !== 'undefined') window.dispatchEvent(new Event('ali-hub-data-change')); };
 
 function localRow(row) {
@@ -64,7 +65,9 @@ export async function listRecords(userId, section) {
     .filter(row => row.user_id === userId && row.section === section && !row._deleted)
     .sort((a, b) => String(b.created_at).localeCompare(String(a.created_at)));
 
-  if (supabase && isOnline() && userId && !String(userId).startsWith('local-')) {
+  // An explicitly selected offline session must never reconcile against an empty/unauthorized cloud response.
+  // Keep the IndexedDB copy authoritative until the user signs in successfully again.
+  if (!isOfflineSession() && supabase && isOnline() && userId && !String(userId).startsWith('local-')) {
     try {
       await syncPending(userId);
       const { data, error } = await supabase.from('records')
@@ -174,7 +177,7 @@ export async function deleteRecord(id) {
 let syncLock = false;
 
 export async function syncPending(userId) {
-  if (syncLock || !supabase || !isOnline() || !userId || String(userId).startsWith('local-')) {
+  if (syncLock || isOfflineSession() || !supabase || !isOnline() || !userId || String(userId).startsWith('local-')) {
     return { synced: 0 };
   }
 
