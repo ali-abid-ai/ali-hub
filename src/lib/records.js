@@ -1,5 +1,5 @@
 ﻿import { supabase } from './supabase';
-import { storeGetAll, storeGet, storePut, storePutAndQueue, storeDelete, clearOperation, getFile } from './offlineStore';
+import { storeGetAll, storeGet, storePut, storePutAndQueue, storeDelete, clearOperation, getFile, deleteFile } from './offlineStore';
 
 const now = () => new Date().toISOString();
 const makeId = () => globalThis.crypto?.randomUUID?.() || `local-${Date.now()}-${Math.random().toString(16).slice(2)}`;
