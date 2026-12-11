@@ -47,10 +47,11 @@ function SettingsPage({user,dark,setDark}){
    const records=(await storeGetAll('records')).filter(r=>r.user_id===user.id&&!r._deleted).map(({_local,_sync_status,...r})=>r);
    const documentIds=new Set(records.map(r=>r.payload?.local_file_id).filter(Boolean));
    const videoIds=new Set(records.map(r=>r.payload?.video_file_id).filter(Boolean));
-   const files=(await storeGetAll('files')).filter(f=>documentIds.has(f.id)||videoIds.has(f.id));
+   const attachmentIds=new Set(records.map(r=>r.payload?.attachment?.local_file_id).filter(Boolean));
+   const files=(await storeGetAll('files')).filter(f=>documentIds.has(f.id)||videoIds.has(f.id)||attachmentIds.has(f.id));
    const zip=new JSZip();
    zip.file('backup.json',JSON.stringify({app:'ALI HUB',version:4,exportedAt:new Date().toISOString(),records},null,2));
-   let documentCount=0,videoCount=0;
+   let documentCount=0,videoCount=0,attachmentCount=0;
    for(const entry of files){
     if(!entry.file)continue;
     const name=entry.metadata?.name||'file.bin';
@@ -62,6 +63,10 @@ function SettingsPage({user,dark,setDark}){
      zip.file(`videos/${entry.id}/${name}`,entry.file);
      videoCount++;
     }
+    if(attachmentIds.has(entry.id)){
+     zip.file(`attachments/${entry.id}/${name}`,entry.file);
+     attachmentCount++;
+    }
    }
    const blob=await zip.generateAsync({type:'blob',compression:'DEFLATE',compressionOptions:{level:3},streamFiles:true});
    const url=URL.createObjectURL(blob);
@@ -70,7 +75,7 @@ function SettingsPage({user,dark,setDark}){
    a.download=`ali-hub-full-backup-${new Date().toISOString().slice(0,10)}.zip`;
    a.click();
    setTimeout(()=>URL.revokeObjectURL(url),1500);
-   setMsg(`Full backup downloaded: ${records.length} records, ${documentCount} document files and ${videoCount} book videos.`);
+   setMsg(`Full backup downloaded: ${records.length} records, ${documentCount} document files, ${videoCount} book videos and ${attachmentCount} assignment attachments.`);
   }catch(e){setMsg(`Backup failed: ${e.message}`);}
   finally{setBusy(false);}
  }
@@ -106,7 +111,7 @@ function SettingsPage({user,dark,setDark}){
    const fileMap=new Map();
    if(zip){
     for(const [path,entry] of Object.entries(zip.files)){
-     if(entry.dir||(!path.startsWith('documents/')&&!path.startsWith('videos/')))continue;
+     if(entry.dir||(!path.startsWith('documents/')&&!path.startsWith('videos/')&&!path.startsWith('attachments/')))continue;
      const parts=path.split('/');
      if(parts.length<3)continue;
      const folder=parts[0];
@@ -119,7 +124,7 @@ function SettingsPage({user,dark,setDark}){
       name:filename,
       type:blob.type,
       size:blob.size,
-      category:folder==='videos'?'book-video':'document'
+      category:folder==='videos'?'book-video':folder==='attachments'?'assignment-attachment':'document'
      });
      fileMap.set(oldId,id);
      fileCount++;
@@ -137,6 +142,9 @@ function SettingsPage({user,dark,setDark}){
     }
     if(payload.video_file_id&&fileMap.has(payload.video_file_id)){
      payload.video_file_id=fileMap.get(payload.video_file_id);
+    }
+    if(payload.attachment?.local_file_id&&fileMap.has(payload.attachment.local_file_id)){
+     payload.attachment={...payload.attachment,local_file_id:fileMap.get(payload.attachment.local_file_id)};
     }
 
     const row={
