@@ -82,9 +82,9 @@ export async function listRecords(userId, section) {
         const dirtyIds = new Set(current.filter(x => x.user_id === userId && x._sync_status === 'pending').map(x => x.id));
         const remoteIds = new Set(data.map(row => row.id));
 
-        for (const row of sectionRows) {
-          if (!dirtyIds.has(row.id) && !remoteIds.has(row.id)) await storeDelete('records', row.id);
-        }
+        // Never delete local records merely because the cloud response omits them.
+        // An empty response can be caused by a wrong project, RLS or transient backend issue.
+        // Explicit deletions are handled only by the durable outbox delete operation.
 
         for (const row of data) {
           if (!dirtyIds.has(row.id)) {
@@ -160,7 +160,8 @@ export async function deleteRecord(id) {
     type: 'delete',
     id,
     user_id: old.user_id,
-    storage_path: getStoragePath(old)
+    storage_path: getStoragePath(old),
+    local_file_ids: [old.payload?.local_file_id, old.payload?.attachment?.local_file_id, old.payload?.video_file_id].filter(Boolean)
   });
 
   if (supabase && isOnline() && !String(old.user_id).startsWith('local-')) {
@@ -169,6 +170,9 @@ export async function deleteRecord(id) {
     } catch (error) {
       console.warn('Deleted locally; cloud sync will retry:', error);
     }
+  } else if (String(old.user_id).startsWith('local-')) {
+    // Local-only accounts can safely release their files immediately; no cloud upload is pending.
+    await Promise.all([old.payload?.local_file_id, old.payload?.attachment?.local_file_id, old.payload?.video_file_id].filter(Boolean).map(id => deleteFile(id).catch(() => {})));
   }
 
   notifyChange();
@@ -257,6 +261,8 @@ export async function syncPending(userId) {
         if (error) break;
 
         await storeDelete('records', op.id);
+        // Keep attachment bytes until every earlier queued upsert has completed.
+        await Promise.all((op.local_file_ids || []).map(id => deleteFile(id).catch(() => {})));
       }
 
       await clearOperation(op.opId);
