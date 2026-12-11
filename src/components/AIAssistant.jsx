@@ -50,11 +50,9 @@ export default function AIAssistant({ user }) {
     setBusy(true);
 
     try {
-      if (!supabase) throw new Error('Supabase is not configured.');
-
-      if (!navigator.onLine) {
+      if (!navigator.onLine || !supabase || localStorage.getItem('ali-hub-offline-session') === 'true') {
         const reply = await localWorkspaceAnswer(user.id, question);
-        setMessages(m => [...m, { role: 'assistant', content: `Offline workspace search:\n\n${reply}` }]);
+        setMessages(m => [...m, { role: 'assistant', content: `Local workspace search:\n\n${reply}` }]);
         return;
       }
 
@@ -70,8 +68,15 @@ export default function AIAssistant({ user }) {
 
       setMessages(m => [...m, { role: 'assistant', content: data.reply }]);
     } catch (err) {
-      setError(`ONLINE AI ERROR: ${await getActualError(err)}`);
-      setPrompt(question);
+      const detail = await getActualError(err);
+      try {
+        const reply = await localWorkspaceAnswer(user.id, question);
+        setMessages(m => [...m, { role: 'assistant', content: `Online AI is unavailable, so I searched your local workspace instead:\n\n${reply}` }]);
+        setError(`Online AI connection needs attention: ${detail}`);
+      } catch (localError) {
+        setError(`Online AI error: ${detail}. Local search also failed: ${localError.message}`);
+        setPrompt(question);
+      }
     } finally {
       setBusy(false);
     }
