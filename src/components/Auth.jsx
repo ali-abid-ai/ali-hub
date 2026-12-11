@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { LogIn, UserPlus, LoaderCircle } from 'lucide-react';
-import { supabase, isSupabaseConfigured } from '../lib/supabase';
+import { supabase, isSupabaseConfigured, diagnoseSupabaseConnection } from '../lib/supabase';
 export default function Auth({ onUseOffline }) {
   const [mode, setMode] = useState('login');
   const [email, setEmail] = useState('');
@@ -23,8 +23,11 @@ export default function Auth({ onUseOffline }) {
     } catch (err) {
       const raw = String(err?.message || 'Authentication failed.');
       const lower = raw.toLowerCase();
-      if (lower.includes('failed to fetch') || lower.includes('networkerror') || lower.includes('load failed')) {
-        setMessage('ALI HUB cannot reach the Supabase login service. Check the Vercel production environment variables (VITE_SUPABASE_URL and VITE_SUPABASE_ANON_KEY) and redeploy. Your local records have not been deleted.');
+      if (lower.includes('failed to fetch') || lower.includes('networkerror') || lower.includes('load failed') || lower.includes('timed out')) {
+        const diagnostic = await diagnoseSupabaseConnection();
+        setMessage(diagnostic.ok
+          ? `Supabase host ${diagnostic.host} responded successfully (HTTP ${diagnostic.status}), but the sign-in request failed. The host is reachable; check that the anon key belongs to this same Supabase project and inspect the browser's sign-in response. Your local records have not been deleted.`
+          : `Supabase connection test failed: ${diagnostic.message} Your local records have not been deleted.`);
       } else if (lower.includes('invalid login credentials')) {
         setMessage('Supabase rejected this email/password pair. Confirm the email address and password, and make sure this account was created in the same Supabase project used by the live app.');
       } else if (lower.includes('email not confirmed')) {
