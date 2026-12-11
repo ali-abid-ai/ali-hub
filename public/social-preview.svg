@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630" role="img" aria-labelledby="title desc">
+<title id="title">ALI HUB — Your Personal Digital Workspace</title>
+<desc id="desc">A clean blue and violet branded preview for ALI HUB, an offline-first personal digital workspace.</desc>
+<defs>
+  <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#101a31"/><stop offset="1" stop-color="#253c78"/></linearGradient>
+  <linearGradient id="mark" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#4f7cff"/><stop offset="1" stop-color="#9166ee"/></linearGradient>
+  <radialGradient id="glow"><stop offset="0" stop-color="#728cff" stop-opacity=".32"/><stop offset="1" stop-color="#728cff" stop-opacity="0"/></radialGradient>
+</defs>
+<rect width="1200" height="630" fill="url(#bg)"/>
+<circle cx="1030" cy="85" r="350" fill="url(#glow)"/>
+<circle cx="140" cy="600" r="280" fill="url(#glow)" opacity=".65"/>
+<rect x="86" y="76" width="86" height="86" rx="25" fill="url(#mark)"/>
+<text x="129" y="137" text-anchor="middle" font-family="Inter,Arial,sans-serif" font-size="54" font-weight="800" fill="#fff">A</text>
+<text x="194" y="111" font-family="Inter,Arial,sans-serif" font-size="27" font-weight="800" letter-spacing="5" fill="#fff">ALI HUB</text>
+<text x="194" y="143" font-family="Inter,Arial,sans-serif" font-size="13" font-weight="700" letter-spacing="3" fill="#aebde9">PERSONAL DIGITAL WORKSPACE</text>
+<text x="88" y="300" font-family="Inter,Arial,sans-serif" font-size="62" font-weight="800" letter-spacing="-2" fill="#fff">Your learning.</text>
+<text x="88" y="374" font-family="Inter,Arial,sans-serif" font-size="62" font-weight="800" letter-spacing="-2" fill="#fff">Your projects.</text>
+<text x="88" y="448" font-family="Inter,Arial,sans-serif" font-size="62" font-weight="800" letter-spacing="-2" fill="#91aaff">One workspace.</text>
+<text x="92" y="507" font-family="Inter,Arial,sans-serif" font-size="22" fill="#d3dcf5">Organize, create and keep moving — even offline.</text>
+<g transform="translate(865 235)">
+  <rect width="240" height="185" rx="22" fill="#fff" fill-opacity=".08" stroke="#fff" stroke-opacity=".18"/>
+  <rect x="22" y="22" width="196" height="34" rx="9" fill="#fff" fill-opacity=".12"/>
+  <rect x="22" y="76" width="88" height="82" rx="12" fill="#6d8cff" fill-opacity=".45"/>
+  <rect x="122" y="76" width="96" height="36" rx="9" fill="#fff" fill-opacity=".16"/>
+  <rect x="122" y="122" width="96" height="36" rx="9" fill="#9a7af2" fill-opacity=".5"/>
+  <circle cx="40" cy="39" r="5" fill="#fff"/><circle cx="57" cy="39" r="5" fill="#fff" fill-opacity=".65"/><circle cx="74" cy="39" r="5" fill="#fff" fill-opacity=".35"/>
+</g>
+<text x="1090" y="574" text-anchor="end" font-family="Inter,Arial,sans-serif" font-size="15" font-weight="700" letter-spacing="2" fill="#aebde9">OFFLINE-FIRST · BUILT FOR FOCUS</text>
+</svg>
