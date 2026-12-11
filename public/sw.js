@@ -50,7 +50,7 @@ self.addEventListener('fetch', event => {
 
   const isAppAsset =
     url.pathname.startsWith(`${APP_BASE_PATH}assets/`) ||
-    /\\.(?:js|css|svg|png|jpg|jpeg|webp|woff2?)$/i.test(url.pathname);
+    /\.(?:js|css|svg|png|jpg|jpeg|webp|woff2?)$/i.test(url.pathname);
 
   if (!isAppAsset) return;
 
