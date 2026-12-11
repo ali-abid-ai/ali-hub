@@ -1,8 +1,10 @@
-const CACHE_NAME = 'ali-hub-shell-v2';
+const CACHE_NAME = 'ali-hub-shell-v3';
+
 self.addEventListener('install', event => {
   event.waitUntil(caches.open(CACHE_NAME).then(cache => cache.addAll(['/'])));
   self.skipWaiting();
 });
+
 self.addEventListener('activate', event => {
   event.waitUntil((async () => {
     const keys = await caches.keys();
@@ -10,20 +12,24 @@ self.addEventListener('activate', event => {
     await self.clients.claim();
   })());
 });
+
 self.addEventListener('fetch', event => {
   const request = event.request;
   const url = new URL(request.url);
   if (request.method !== 'GET' || url.origin !== self.location.origin) return;
+
   if (request.mode === 'navigate') {
     event.respondWith(fetch(request).then(response => {
-      const copy = response.clone();
-      caches.open(CACHE_NAME).then(cache => cache.put('/', copy));
+      if (response.ok) caches.open(CACHE_NAME).then(cache => cache.put('/', response.clone()));
       return response;
     }).catch(async () => (await caches.match('/')) || Response.error()));
     return;
   }
-  event.respondWith(caches.match(request).then(cached => cached || fetch(request).then(response => {
-    if (response.ok) { const copy = response.clone(); caches.open(CACHE_NAME).then(cache => cache.put(request, copy)); }
+
+  event.respondWith(fetch(request).then(response => {
+    if (response.ok && (url.pathname.startsWith('/assets/') || url.pathname.endsWith('.js') || url.pathname.endsWith('.css'))) {
+      caches.open(CACHE_NAME).then(cache => cache.put(request, response.clone()));
+    }
     return response;
-  })));
+  }).catch(async () => (await caches.match(request)) || Response.error()));
 });
