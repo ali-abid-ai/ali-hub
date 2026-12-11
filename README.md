@@ -1,62 +1,61 @@
-<<<<<<< HEAD
-# ALI HUB — Complete Cloud Workspace
+# ALI HUB
 
-This is a complete Vite + React project based on the ALI HUB module package. It adds the missing project shell, Books module, Supabase authentication, PostgreSQL-backed records, private document storage, responsive styling, and local-data migration.
+ALI HUB is a personal learning and productivity workspace built with React, Vite and Supabase. It includes cloud authentication, a local-first IndexedDB record store, optional cloud synchronization, and private file storage.
 
 ## Stack
-- React + Vite
-- Supabase Auth
-- Supabase PostgreSQL + Row Level Security
-- Supabase private Storage
-- lucide-react icons
 
-## Setup
+- React 18 + Vite
+- Supabase Auth, PostgreSQL and private Storage
+- IndexedDB for device-local records and files
+- GitHub repository import and Gemini-powered AI Assistant (requires deployed Supabase Edge Functions)
 
-1. Install Node.js LTS if it is not already installed.
-2. Open this project folder in VS Code.
-3. In the VS Code terminal run:
+## Local setup
 
-   ```bash
-   npm install
-   ```
-
-4. Create a Supabase project at https://supabase.com.
-5. In Supabase → SQL Editor, run the complete `supabase/setup.sql` file.
-6. In the Supabase project settings, copy the Project URL and anon/publishable key.
-7. Copy `.env.example` to a new file named `.env` in the project root and fill in:
+1. Install Node.js LTS and run `npm install`.
+2. Create or use the existing Supabase project.
+3. Run the complete `supabase/setup.sql` file in the Supabase SQL Editor.
+4. Copy `.env.example` to `.env` and set the Project URL and anon/publishable key:
 
    ```env
    VITE_SUPABASE_URL=https://YOUR_PROJECT_ID.supabase.co
-   VITE_SUPABASE_ANON_KEY=YOUR_ANON_OR_PUBLISHABLE_KEY
+   VITE_SUPABASE_ANON_KEY=YOUR_SUPABASE_ANON_OR_PUBLISHABLE_KEY
    ```
 
-   Never use the service-role key in a browser app. Never commit `.env` to GitHub.
+5. Run `npm run dev`.
 
-8. Start the app:
+Never put a Supabase service-role key or Gemini secret in a `VITE_*` frontend variable. Do not commit `.env`.
 
-   ```bash
-   npm run dev
-   ```
+## Deployment
 
-9. Create an account from the ALI HUB sign-up screen. If email confirmation is enabled in Supabase, confirm your email before signing in.
+### Vercel
 
-## Existing local data migration
-After the first successful sign-in, ALI HUB checks the browser's previous `ali-hub-data` localStorage object and imports its books, knowledge, quizzes, assignments, websites, repositories, documents and projects into the signed-in cloud account. Migration is marked per user in localStorage after a successful import. Keep an exported JSON backup before switching. The previous Books module's exact source was not included in the uploaded ZIP, so this project supplies a replacement cloud-backed Books module.
+Set `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY` for the **Production** environment in Vercel, then redeploy. Vite embeds these values into the production build, so changing environment variables does not update an already-built deployment.
 
-## Included modules
-Dashboard, My Books, Knowledge Vault, Quizzes, Assignments, My Websites, Repositories, Documents (real private file upload/download), My Projects, Tasks and Calendar record managers, account sign-out, light/dark theme, cloud backup export.
+### GitHub Pages
 
-## Important implementation notes
-- Records are stored in `public.records`; Row Level Security limits access to the authenticated owner.
-- Documents are stored in the private `ali-hub-documents` bucket with per-user folder policies.
-- Tasks and Calendar have separate cloud-backed record sections. Automatic push/email reminder delivery is not included in this first cloud build.
-- AI Assistant is not enabled in this build. A secure server-side/Edge Function integration is required; do not expose an AI provider secret in frontend variables.
-- Cloud backup export is included. Restore/import UI is not included in this first cloud build.
-- A live deployment requires the user's Supabase project credentials and a GitHub/Vercel account action.
+The GitHub Actions workflow expects repository Actions secrets named `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY`. It builds with the `/ali-hub/` base path.
+
+## Database and security
+
+- User records are stored in `public.records`; Row Level Security policies restrict each user to their own records.
+- Private documents and assignment attachments use the `ali-hub-documents` Storage bucket and per-user folder policies.
+- Keep the existing Supabase project and its database when redeploying. A frontend redeploy does not require recreating the database.
+
+## Modules
+
+Dashboard, Books, Knowledge Vault, Quizzes, Assignments, Websites, GitHub Repositories, Documents, Projects, Tasks, Calendar, AI Assistant and Settings.
+
+## Offline and backup behavior
+
+- Records and supported files are stored in IndexedDB on the current browser/device.
+- Cloud sync requires a valid signed-in Supabase session.
+- Offline mode uses the last known account identity where available. Local records are not interchangeable across different browser profiles or devices.
+- Export a backup regularly. Do not clear browser site data or IndexedDB unless a verified backup exists.
+
+## Supabase Edge Functions
+
+The repository includes `ai-assistant` and `github-repositories` functions. Deploy them to the same Supabase project and configure their server-side secrets (including `GEMINI_API_KEY` and `GITHUB_TOKEN`) in Supabase. These secrets must never be exposed in frontend environment variables.
 
 ## Build check
-Run `npm run build` before deploying.
-=======
-# ali-hub
-ALI HUB is an all-in-one personal productivity and learning management platform built with React, Vite, and Supabase. It brings together an AI Assistant, document management, books, notes, tasks, reminders, calendar, assignments, quizzes, projects, websites, and GitHub repository management in one place, with cloud synchronization, offline support.
->>>>>>> origin/main
+
+Run `npm run build` before deployment. GitHub Actions also runs the production build for GitHub Pages.
