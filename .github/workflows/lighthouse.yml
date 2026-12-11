@@ -1,0 +1,30 @@
+name: Lighthouse Website Audit
+
+on:
+  workflow_run:
+    workflows: ["Deploy ALI HUB to GitHub Pages"]
+    types: [completed]
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: lighthouse-audit
+  cancel-in-progress: true
+
+jobs:
+  lighthouse:
+    if: github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Run Lighthouse against the live website
+        uses: treosh/lighthouse-ci-action@v12
+        with:
+          urls: |
+            https://ali-abid-ai.github.io/ali-hub/
+          runs: 3
+          uploadArtifacts: true
+          temporaryPublicStorage: true
