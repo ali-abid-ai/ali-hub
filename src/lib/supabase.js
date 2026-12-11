@@ -10,7 +10,7 @@ export const isSupabaseConfigured = Boolean(
   !key.includes('YOUR_SUPABASE')
 );
 
-async function timedFetch(input, init = {}) {
+async function timedFetch(input, init = {}, timeoutMs = 20000) {
   const controller = new AbortController();
   const originalSignal = init.signal;
   const abortFromOriginal = () => controller.abort(originalSignal?.reason);
@@ -23,7 +23,7 @@ async function timedFetch(input, init = {}) {
 
   const timeout = setTimeout(() => {
     controller.abort(new Error('Supabase request timed out after 20 seconds. Check your connection and try again.'));
-  }, 20000);
+  }, timeoutMs);
 
   try {
     return await fetch(input, { ...init, signal: controller.signal });
@@ -63,7 +63,7 @@ export async function diagnoseSupabaseConnection() {
       method: 'GET',
       headers: { apikey: key },
       cache: 'no-store'
-    });
+    }, 6000);
     const detail = (await response.text()).slice(0, 300);
     if (!response.ok) {
       return { ok: false, message: `Supabase host ${parsed.host} responded with HTTP ${response.status}${detail ? `: ${detail}` : ''}. Check that this is the correct active project URL and that the anon key belongs to it.` };
