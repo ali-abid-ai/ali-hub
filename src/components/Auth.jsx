@@ -10,12 +10,13 @@ export default function Auth({ onUseOffline }) {
   async function submit(e) {
     e.preventDefault(); setBusy(true); setMessage('');
     try {
+      const normalizedEmail = email.trim();
       if (mode === 'signup') {
-        const { data, error } = await supabase.auth.signUp({ email, password });
+        const { data, error } = await supabase.auth.signUp({ email: normalizedEmail, password });
         if (error) throw error;
         setMessage(data.session ? 'Account created. You are signed in.' : 'Account created. Check your email to confirm, then sign in.');
       } else {
-        const { error } = await supabase.auth.signInWithPassword({ email, password });
+        const { error } = await supabase.auth.signInWithPassword({ email: normalizedEmail, password });
         if (error) throw error;
       }
     } catch (err) { setMessage(err.message || 'Authentication failed.'); }
