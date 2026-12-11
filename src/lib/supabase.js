@@ -1,4 +1,4 @@
-﻿import { createClient } from '@supabase/supabase-js';
+import { createClient } from '@supabase/supabase-js';
 
 const url = import.meta.env.VITE_SUPABASE_URL;
 const key = import.meta.env.VITE_SUPABASE_ANON_KEY;
@@ -22,8 +22,8 @@ async function timedFetch(input, init = {}) {
   }
 
   const timeout = setTimeout(() => {
-    controller.abort(new Error('Network request timed out after 120 seconds.'));
-  }, 120000);
+    controller.abort(new Error('Supabase request timed out after 20 seconds. Check your connection and try again.'));
+  }, 20000);
 
   try {
     return await fetch(input, { ...init, signal: controller.signal });
