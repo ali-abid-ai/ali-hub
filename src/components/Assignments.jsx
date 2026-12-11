@@ -71,8 +71,6 @@ export default function Assignments({user}) {
     if(!confirm('Delete this assignment and its attached file?'))return;
     try{
       await deleteRecord(item.id);
-      if(item.payload?.attachment?.local_file_id)
-        await deleteFile(item.payload.attachment.local_file_id);
       setItems(old=>old.filter(x=>x.id!==item.id));
     }catch(e){setError(e.message);}
   }
