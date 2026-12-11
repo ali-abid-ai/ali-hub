@@ -38,6 +38,16 @@ jobs:
           VITE_SUPABASE_URL: ${{ secrets.VITE_SUPABASE_URL }}
           VITE_SUPABASE_ANON_KEY: ${{ secrets.VITE_SUPABASE_ANON_KEY }}
 
+      - name: Verify production artifact paths
+        run: |
+          test -s dist/index.html
+          test -f dist/sw.js
+          test -f dist/manifest.webmanifest
+          test -f dist/icon.svg
+          grep -q 'src="/ali-hub/assets/' dist/index.html
+          grep -q 'href="/ali-hub/assets/' dist/index.html
+          echo "GitHub Pages artifact contains the expected /ali-hub/ entry point and assets."
+
       - name: Setup Pages
         uses: actions/configure-pages@v5
 
