@@ -56,7 +56,8 @@ export async function diagnoseSupabaseConnection() {
   if (parsed.protocol !== 'https:') {
     return { ok: false, message: `The configured Supabase URL must use HTTPS (current host: ${parsed.host}).` };
   }
-  const endpoint = `${url.replace(/\\/+$/, '')}/auth/v1/health`;
+  const baseUrl = url.endsWith('/') ? url.slice(0, -1) : url;
+  const endpoint = `${baseUrl}/auth/v1/health`;
   try {
     const response = await timedFetch(endpoint, {
       method: 'GET',
