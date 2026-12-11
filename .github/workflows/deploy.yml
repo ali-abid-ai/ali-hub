@@ -44,6 +44,9 @@ jobs:
           test -f dist/sw.js
           test -f dist/manifest.webmanifest
           test -f dist/icon.svg
+          test -s dist/social-preview.svg
+          grep -q 'og:image' dist/index.html
+          grep -q 'twitter:card' dist/index.html
           grep -q 'src="/ali-hub/assets/' dist/index.html
           grep -q 'href="/ali-hub/assets/' dist/index.html
           echo "GitHub Pages artifact contains the expected /ali-hub/ entry point and assets."
