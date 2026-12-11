@@ -13,3 +13,33 @@
 .stat-card[role="button"]{cursor:pointer;text-align:left;color:inherit;font:inherit;transition:transform .15s,box-shadow .15s}.stat-card[role="button"]:hover{transform:translateY(-2px);box-shadow:0 10px 24px #17223a12}.stat-card[role="button"]:focus-visible{outline:3px solid #7087ed;outline-offset:3px}
 
 :root[data-theme="dark"] .eyebrow{color:#a8baff}
+
+
+/* Navigation accessibility and responsive polish */
+.skip-link{position:fixed;left:12px;top:12px;z-index:1000;padding:10px 14px;border-radius:9px;background:#243fba;color:#fff;font-size:12px;font-weight:700;transform:translateY(-160%);transition:transform .15s}
+.skip-link:focus{transform:translateY(0)}
+.sidebar-backdrop{display:none}
+.search-empty{padding:10px 9px;color:#8792a6;font-size:12px}
+button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible{outline:3px solid #7188ed;outline-offset:2px}
+.nav-item[aria-current="page"]{font-weight:750}
+.search-pop{z-index:30;max-height:min(60vh,360px);overflow:auto}
+:root[data-theme="dark"] .search-empty{color:#a6b3c7}
+:root[data-theme="dark"] .notice{background:#18382d;border-color:#285c48;color:#b8ebd0}
+:root[data-theme="dark"] .reminder-panel{background:#192437;border-color:#33435a;color:#e7edf7}
+:root[data-theme="dark"] .reminder-item{border-color:#33435a}
+:root[data-theme="dark"] .reminder-panel .muted{color:#a6b3c7}
+:root[data-theme="dark"] .secondary{background:#29385c;color:#c5d0ff}
+:root[data-theme="dark"] .empty{border-color:#33435a;color:#a6b3c7}
+@media(max-width:900px){
+ .sidebar{width:min( min(86vw,320px),100%);z-index:40;box-shadow:18px 0 48px #11182722}
+ .sidebar-backdrop{display:block;position:fixed;inset:0;z-index:35;border:0;background:#10182770;backdrop-filter:blur(2px)}
+ .sidebar.show{overscroll-behavior:contain}
+ .sidebar nav{min-height:0}
+}
+@media(max-width:620px){
+ .search-box{min-width:0;max-width: min(52vw,230px)}
+ .search-box input{width:100%;min-width:0}
+ .top-actions{gap:7px}
+ .topbar{padding:0 12px}
+ .icon{padding:8px}
+}
