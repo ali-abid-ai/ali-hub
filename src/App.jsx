@@ -1,4 +1,4 @@
-﻿import Calendar from './components/Calendar';
+import Calendar from './components/Calendar';
 import Repositories from './components/Repositories';
 import Websites from './components/Websites';
 import Projects from './components/Projects';
@@ -19,14 +19,15 @@ import './index.css';
 const nav=[['Dashboard',LayoutDashboard],['My Books',BookOpen],['Knowledge Vault',Brain],['Quizzes',ClipboardCheck],['Assignments',FileText],['My Websites',Globe],['Repositories',GitBranch],['Documents',FolderOpen],['My Projects',Code2],['Tasks',ListTodo],['Calendar',CalendarDays],['AI Assistant',Brain],['Settings',Settings]];
 export default function App(){
  const [session,setSession]=useState(null),[checking,setChecking]=useState(true),[active,setActive]=useState('Dashboard'),[dark,setDark]=useState(()=>{try{return localStorage.getItem('ali-hub-theme')==='dark';}catch{return false;}}),[menu,setMenu]=useState(false),[search,setSearch]=useState(''),[counts,setCounts]=useState({}),[notice,setNotice]=useState(''),[online,setOnline]=useState(()=>typeof navigator==='undefined'?true:navigator.onLine);
- useEffect(()=>{if(!isSupabaseConfigured){setSession({user:{id:'local-user',email:'Local workspace'}});setChecking(false);return;}let alive=true;supabase.auth.getSession().then(({data})=>{if(alive){setSession(data.session);setChecking(false);}}).catch(()=>{if(alive){setSession({user:{id:'local-user',email:'Local workspace'}});setChecking(false);}});const {data:{subscription}}=supabase.auth.onAuthStateChange((_event,next)=>{setSession(next);});return()=>{alive=false;subscription.unsubscribe();};},[]);
+ useEffect(()=>{if(!isSupabaseConfigured){setSession(null);setChecking(false);return;}let alive=true;let timeoutId;const timeout=new Promise((_,reject)=>{timeoutId=setTimeout(()=>reject(new Error('Session check timed out')),10000);});Promise.race([supabase.auth.getSession(),timeout]).then(({data})=>{if(alive){const next=data.session||null;setSession(next);if(next?.user?.id){try{localStorage.setItem('ali-hub-last-account',JSON.stringify({id:next.user.id,email:next.user.email||''}));}catch{}}setChecking(false);}}).catch(()=>{if(alive){setSession(null);setChecking(false);}}).finally(()=>clearTimeout(timeoutId));const {data:{subscription}}=supabase.auth.onAuthStateChange((_event,next)=>{if(!alive)return;setSession(next);if(next?.user?.id){try{localStorage.setItem('ali-hub-last-account',JSON.stringify({id:next.user.id,email:next.user.email||''}));}catch{}}});return()=>{alive=false;clearTimeout(timeoutId);subscription.unsubscribe();};},[]);
+ function continueOffline(){let last=null;try{last=JSON.parse(localStorage.getItem('ali-hub-last-account')||'null');}catch{}setSession({user:{id:last?.id||'local-user',email:last?.email||'Local workspace'},offline:true});}
  useEffect(()=>{if(!session?.user)return;let alive=true;const refresh=async()=>{try{await migrateLocalData(session.user.id);setCounts(await getCounts(session.user.id));}catch(e){setNotice(`Local workspace is safe; sync needs attention: ${e.message}`);}};refresh();const onOnline=()=>{syncPending(session.user.id).then(refresh).catch(()=>{});};const onChange=()=>getCounts(session.user.id).then(setCounts).catch(()=>{});window.addEventListener('online',onOnline);window.addEventListener('ali-hub-data-change',onChange);return()=>{alive=false;window.removeEventListener('online',onOnline);window.removeEventListener('ali-hub-data-change',onChange);};},[session?.user?.id]);
  useEffect(()=>{const onlineHandler=()=>setOnline(true);const offlineHandler=()=>setOnline(false);window.addEventListener('online',onlineHandler);window.addEventListener('offline',offlineHandler);return()=>{window.removeEventListener('online',onlineHandler);window.removeEventListener('offline',offlineHandler);};},[]);
  useEffect(()=>{document.documentElement.dataset.theme=dark?'dark':'light';try{localStorage.setItem('ali-hub-theme',dark?'dark':'light');}catch{/* Theme preference is optional; core workspace remains usable. */}},[dark]);
  useEffect(()=>{requestPersistentStorage().catch(()=>{});},[]);
  const matches=useMemo(()=>nav.filter(([n])=>n.toLowerCase().includes(search.toLowerCase())),[search]);
  if(checking)return <div className="center-screen"><LoaderCircle className="spin"/> Checking your session...</div>;
- if(!session)return <Auth onUseOffline={()=>setSession({user:{id:'local-user',email:'Local workspace'}})}/>;
+ if(!session)return <Auth onUseOffline={continueOffline}/>;
  const user=session.user;
  async function logout(){if(supabase)await supabase.auth.signOut();setSession(null);setActive('Dashboard');}
  function toggleTheme(){setDark(v=>!v);}
